@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dog whistle</title>
+<meta name="claude:search" content="A dog whistle for the phone. Large full-width colour buttons each sound a pure tone at a set frequency and pulse pattern, such as Come or Quiet. Tap to sound, edit the frequency, pulses, length and colour, or save a whistle as a sound file for an iPhone Lock Screen button. Also known as a tone generator or training whistle.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#121214">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dog Whistle">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root{color-scheme:dark;--ink:#121214;--panel:#232327;--line:#66666f;--text:#f6f5f2;--soft:#c3c2c8;--orange:#ff8a33;--sky:#5cc4ff;--lime:#b3e345;--yellow:#ffd61a;--pink:#ff99b8;--chalk:#edebe0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--ink);color:var(--text);font:17px/1.45 ui-rounded,"SF Pro Rounded",system-ui,sans-serif;display:flex;flex-direction:column;overflow-x:clip;-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+:focus-visible{outline:3px solid var(--text);outline-offset:-5px}
+svg{display:block;fill:currentColor}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+main{flex:1;display:flex;flex-direction:column;overflow-y:auto}
+.tile{position:relative;flex:1 0 168px;display:flex;background:var(--c);color:var(--ink)}
+.tile:first-child{padding-top:env(safe-area-inset-top,0px)}
+.blow{flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:14px;text-align:left;padding:20px 22px 24px}
+.blow:active{background:#ffffff40}
+.tile :focus-visible{outline-color:var(--ink)}
+.blow svg{width:44px;height:44px}
+.blow b{display:block;font-size:clamp(44px,15vw,84px);line-height:1;font-weight:800;letter-spacing:-.02em;overflow-wrap:anywhere}
+.blow small{display:block;font-size:18px;font-weight:600;margin-top:6px;font-variant-numeric:tabular-nums}
+.edit{position:absolute;right:10px;top:calc(10px + var(--top,0px));width:54px;height:54px;display:grid;place-items:center}
+.tile:first-child .edit{--top:env(safe-area-inset-top,0px)}
+.edit svg{width:28px;height:28px}
+.strip{position:relative;display:block;height:20px}
+.strip i{position:absolute;inset:0;display:flex}
+.strip i:first-child{opacity:.28}
+.strip i:last-child{clip-path:inset(0 calc(100% - var(--p,100%)) 0 0)}
+.strip u{background:currentColor;border-radius:4px}
+.strip s{flex:none}
+#empty{flex:1;display:grid;place-content:center;text-align:center;padding:24px}
+#note{margin:0;padding:14px 22px;background:var(--chalk);color:var(--ink);font-weight:600}
+nav{display:flex;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;min-height:60px;font-weight:700}
+nav button+button{border-left:1px solid #3a3a40}
+</style>
+<main id="board" aria-label="Whistles"></main>
+<p id="note" role="status" hidden></p>
+<nav><button id="add">Add whistle</button><button id="lock">Lock Screen button</button></nav>
+
+<style>
+dialog{width:100%;max-width:560px;max-height:92%;margin:auto auto 0;border:0;border-radius:24px 24px 0 0;padding:0;background:var(--panel);color:var(--text);overflow-y:auto}
+dialog::backdrop{background:#000a}
+@media(min-width:620px){dialog{margin:auto;border-radius:24px}}
+.head{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;background:var(--panel);padding:8px 10px}
+.head h2{margin:0;font-size:18px}
+.head button{min-height:44px;min-width:76px;font-weight:600}
+.body{padding:6px 20px calc(24px + env(safe-area-inset-bottom,0px));display:grid;gap:22px}
+.body p{margin:0;color:var(--soft)}
+label,legend{font-weight:600;padding:0}
+fieldset{border:0;margin:0;padding:0}
+input[type=text],input[type=number]{width:100%;min-height:50px;margin-top:6px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--ink)}
+.hz{display:flex;align-items:baseline;gap:8px}
+.hz input[type=number]{width:5.4ch;box-sizing:content-box;padding:0 10px;font-size:46px;font-weight:800;min-height:64px;appearance:textfield;-moz-appearance:textfield}
+.hz input::-webkit-inner-spin-button{appearance:none}
+.hz span{font-size:24px;font-weight:700}
+input[type=range]{width:100%;height:44px;margin:4px 0 0;accent-color:var(--c,var(--orange))}
+.row{display:flex;justify-content:space-between;align-items:center}
+.row output{font-variant-numeric:tabular-nums;color:var(--soft)}
+.step{display:flex;align-items:center;gap:6px}
+.step output{width:2ch;text-align:center;color:var(--text);font-weight:700;font-size:20px}
+.step button{width:48px;height:44px;border-radius:12px;background:#3a3a40;font-size:24px;line-height:1}
+.picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.picks button{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:#3a3a40}
+.picks svg{width:26px;height:26px}
+.picks button[aria-pressed=true]{outline:3px solid var(--text);outline-offset:2px}
+.big{min-height:56px;border-radius:16px;background:var(--c,var(--chalk));color:var(--ink);font-weight:800;padding:0 18px}
+.quiet{min-height:48px;border-radius:14px;background:#3a3a40;font-weight:700;padding:0 18px}
+#del{color:#ff9d94;min-height:48px;font-weight:700}
+ol{margin:0;padding-left:1.4em;display:grid;gap:12px}
+ol li::marker{font-weight:800}
+details summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+details>*+*{margin-top:12px!important}
+.names{display:flex;flex-wrap:wrap;gap:8px}
+.names button{min-height:48px;padding:0 18px;border-radius:14px;font-weight:800;background:#3a3a40}
+.names button[aria-pressed=true]{background:var(--c);color:var(--ink)}
+</style>
+
+<dialog id="editor" aria-labelledby="edTitle">
+  <div class="head"><button id="cancel">Cancel</button><h2 id="edTitle">Edit whistle</h2><button id="save">Save</button></div>
+  <div class="body">
+    <label for="name">Name<input id="name" type="text" maxlength="18" autocomplete="off" enterkeyhint="done"></label>
+    <div>
+      <label for="freq">Frequency</label>
+      <div class="hz"><input id="freq" type="number" inputmode="numeric" min="1000" max="20000" step="10"><span>Hz</span></div>
+      <input id="freqSlide" type="range" min="0" max="1000" aria-label="Frequency slider">
+      <p id="freqHint"></p>
+    </div>
+    <div class="row"><span id="pulseLab">Pulses</span><div class="step" role="group" aria-labelledby="pulseLab"><button id="less" aria-label="Fewer pulses">−</button><output id="pulses"></output><button id="more" aria-label="More pulses">+</button></div></div>
+    <div><div class="row"><label for="len">Pulse length</label><output id="lenOut"></output></div><input id="len" type="range" min="0.05" max="2" step="0.05"></div>
+    <div id="gapRow"><div class="row"><label for="gap">Pause between pulses</label><output id="gapOut"></output></div><input id="gap" type="range" min="0.05" max="1" step="0.05"></div>
+    <div id="edStrip"></div>
+    <button class="big" id="try">Try it</button>
+    <fieldset><legend>Icon</legend><div class="picks" id="icons"></div></fieldset>
+    <fieldset><legend>Colour</legend><div class="picks" id="tints"></div></fieldset>
+    <p>Loudness follows the phone's volume buttons. Keep the speaker away from your dog's ears and your own.</p>
+    <button id="del">Delete whistle</button>
+  </div>
+</dialog>
+
+<dialog id="guide" aria-labelledby="gdTitle">
+  <div class="head"><span style="width:76px"></span><h2 id="gdTitle">Lock Screen button</h2><button id="gdClose">Done</button></div>
+  <div class="body">
+    <p>The Shortcuts app plays the whistle straight from the Lock Screen, without opening this app. Set it up once per whistle.</p>
+    <div class="names" id="names" role="group" aria-label="Whistle"></div>
+    <ol>
+      <li>Save the sound file, then choose Save to Files and put it in iCloud Drive, in the Shortcuts folder.</li>
+    </ol>
+    <button class="big" id="file">Save sound file</button>
+    <ol start="2">
+      <li>In the Shortcuts app, make a new shortcut. Add the action Play Sound, and pick the file you saved as its sound. Name the shortcut and run it once.</li>
+      <li>Touch and hold the Lock Screen, tap Customise, then Lock Screen. Remove the torch or camera button, tap the plus, and choose Shortcut. Pick your new shortcut.</li>
+    </ol>
+    <p>The two buttons at the bottom of the Lock Screen need iOS 18 or later. The Action button can run the same shortcut.</p>
+    <details>
+      <summary>It won't play while the phone is locked</summary>
+      <p>Put the sound inside the shortcut, so it doesn't need to open a file:</p>
+      <ol>
+        <li>Copy the sound as text.</li>
+        <li>In the shortcut, add a Text action and paste.</li>
+        <li>Add Base64 Encode and switch it to Decode.</li>
+        <li>End with Play Sound, using the decoded result.</li>
+      </ol>
+      <button class="quiet" id="copy">Copy sound as text</button>
+    </details>
+    <p>Changed a whistle? Save its file again and replace the old one.</p>
+    <p id="gdNote" role="status" hidden></p>
+  </div>
+</dialog>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const KEY = 'whistles.v1', RATE = 48000, FMIN = 1000, FMAX = 20000, LEAD = .03;
+
+const ICONS = {
+  paw: ['Paw', '<ellipse cx="5" cy="11" rx="2.1" ry="2.8"/><ellipse cx="9.3" cy="6.2" rx="2.2" ry="3"/><ellipse cx="14.7" cy="6.2" rx="2.2" ry="3"/><ellipse cx="19" cy="11" rx="2.1" ry="2.8"/><path d="M12 11c3 0 6 4 6 7 0 2-1.4 3-3 3-1.200 0-2-.5-3-.5s-1.800.5-3 .5c-1.600 0-3-1-3-3 0-3 3-7 6-7z"/>'],
+  mute: ['Muted speaker', '<path d="M3 9h4l6-5v16l-6-5H3z"/><path d="M16 9.500l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/>'],
+  home: ['House', '<path d="M12 3l10 9h-3v9h-5v-6h-4v6H5v-9H2z"/>'],
+  stop: ['Stop sign', '<path d="M8 2h8l6 6v8l-6 6H8l-6-6V8z"/>'],
+  back: ['Turn back', '<path d="M9 5L4 10l5 5M5 10h9a5 5 0 010 10h-3" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'],
+  bell: ['Bell', '<path d="M12 2a6.500 6.500 0 00-6.500 6.500V14L3 18h18l-2.500-4V8.500A6.500 6.500 0 0012 2zM9.500 19.500a2.500 2.500 0 005 0z"/>'],
+};
+const TINTS = ['orange', 'sky', 'lime', 'yellow', 'pink', 'chalk'];
+const icon = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${(ICONS[k] || ICONS.paw)[1]}</svg>`;
+const SLIDERS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h9m6 0h3M3 17h3m6 0h9" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/><circle cx="15" cy="7" r="3"/><circle cx="9" cy="17" r="3"/></svg>';
+
+const DEFAULTS = [
+  {id: 'come', name: 'Come', icon: 'paw', tint: 'orange', freq: 5900, pulses: 3, len: .15, gap: .1},
+  {id: 'quiet', name: 'Quiet', icon: 'mute', tint: 'sky', freq: 8000, pulses: 1, len: 1.2, gap: .1},
+];
+let list = DEFAULTS;
+try { const saved = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(saved)) list = saved; } catch {}
+const store = () => {
+  try { localStorage.setItem(KEY, JSON.stringify(list)); } catch { say("This browser won't save your changes."); }
+};
+
+const length = w => w.pulses * w.len + (w.pulses - 1) * w.gap;
+const describe = w => `${w.freq.toLocaleString('en-GB')} Hz, ${w.pulses === 1 ? 'one' : w.pulses} ${w.len < .3 ? 'short' : 'long'}`;
+const strip = w => {
+  const t = length(w);
+  const bars = Array.from({length: w.pulses}, (_, i) =>
+    `${i ? `<s style="width:${w.gap / t * 100}%"></s>` : ''}<u style="width:${w.len / t * 100}%"></u>`).join('');
+  return `<span class="strip" aria-hidden="true"><i>${bars}</i><i>${bars}</i></span>`;
+};
+
+/* Sound ------------------------------------------------------------- */
+
+// 16-bit mono WAV. Each pulse fades in and out over 8 ms, because a hard edge
+// clicks audibly even when the tone itself is too high to hear.
+function wav(w) {
+  const n = s => Math.round(s * RATE);
+  const total = n(LEAD + length(w) + .05);
+  const view = new DataView(new ArrayBuffer(44 + total * 2));
+  const text = (at, s) => [...s].forEach((c, i) => view.setUint8(at + i, c.charCodeAt(0)));
+  text(0, 'RIFF'); view.setUint32(4, 36 + total * 2, true); text(8, 'WAVEfmt ');
+  view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+  view.setUint32(24, RATE, true); view.setUint32(28, RATE * 2, true);
+  view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+  text(36, 'data'); view.setUint32(40, total * 2, true);
+  const on = n(w.len), ramp = n(.008), step = 2 * Math.PI * w.freq / RATE;
+  for (let p = 0; p < w.pulses; p++) {
+    const start = n(LEAD + p * (w.len + w.gap));
+    for (let i = 0; i < on; i++) {
+      const edge = Math.min(1, i / ramp, (on - 1 - i) / ramp);
+      const env = .5 - .5 * Math.cos(Math.PI * edge);
+      view.setInt16(44 + (start + i) * 2, Math.round(29500 * env * Math.sin(step * i)), true);
+    }
+  }
+  return view.buffer;
+}
+
+const audio = new Audio();
+audio.preload = 'auto';
+let url = '', run = 0, now = null, ctx = null, node = null;
+
+function stop() {
+  run++;
+  audio.pause();
+  try { node?.stop(); } catch {}
+  node = null;
+  now?.el?.style.removeProperty('--p');
+  now = null;
+}
+
+function sound(w, el) {
+  const again = now?.el === el;
+  stop();
+  if (again && length(w) > 3) return;   // a second tap silences a long whistle, repeats a short one
+  say('');
+  // Plays with the silent switch on.
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
+  const mine = run, data = wav(w);
+  now = {el};
+
+  // Home Screen apps on iOS can lose audio after being reopened (WebKit bug 295518).
+  // Setting src right before every play avoids it; Web Audio is the second attempt.
+  if (url) URL.revokeObjectURL(url);
+  url = URL.createObjectURL(new Blob([data], {type: 'audio/wav'}));
+  audio.src = url;
+  let moving = false, tried = false;
+  const second = () => {
+    if (tried || moving || mine !== run) return;
+    tried = true;
+    audio.pause();
+    webAudio(data, mine, begin);
+  };
+  const begin = () => {
+    if (moving || mine !== run) return;
+    moving = true;
+    animate(w, el, mine);
+  };
+  audio.onplaying = begin;
+  audio.play().catch(second);
+  setTimeout(second, 700);
+}
+
+async function webAudio(data, mine, begin) {
+  try {
+    if (ctx?.state !== 'running') { ctx?.close().catch(() => {}); ctx = new (self.AudioContext || self.webkitAudioContext)(); }
+    const c = ctx;
+    await Promise.race([c.resume(), new Promise((_, no) => setTimeout(no, 800))]);
+    const buffer = await c.decodeAudioData(data.slice(0));
+    if (mine !== run) return;
+    node = c.createBufferSource();
+    node.buffer = buffer;
+    node.connect(c.destination);
+    node.start();
+    begin();
+  } catch {
+    if (mine !== run) return;
+    stop();
+    say('No sound came out. Close the app and open it again. If that fails, remove it from the Home Screen and add it back.');
+  }
+}
+
+function animate(w, el, mine) {
+  const t0 = performance.now() + LEAD * 1000, total = length(w) * 1000;
+  const tick = t => {
+    if (mine !== run) return;
+    const p = (t - t0) / total;
+    if (p >= 1) { el?.style.removeProperty('--p'); now = null; return; }
+    el?.style.setProperty('--p', `${Math.max(0, p) * 100}%`);
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+/* Board ------------------------------------------------------------- */
+
+function say(text) { $('note').textContent = text; $('note').hidden = !text; }
+
+function draw() {
+  $('board').innerHTML = list.map(w => `
+    <section class="tile" style="--c:var(--${esc(w.tint)})">
+      <button class="blow" data-blow="${esc(w.id)}" aria-label="Sound ${esc(w.name)}">
+        ${icon(w.icon)}
+        <span><b>${esc(w.name)}</b><small>${esc(describe(w))}</small></span>
+        ${strip(w)}
+      </button>
+      <button class="edit" data-edit="${esc(w.id)}" aria-label="Edit ${esc(w.name)}">${SLIDERS}</button>
+    </section>`).join('') || '<p id="empty">No whistles yet. Add one to start.</p>';
+  $('lock').disabled = !list.length;
+}
+
+$('board').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const w = list.find(x => x.id === (b.dataset.blow || b.dataset.edit));
+  if (b.dataset.blow) sound(w, b); else edit(w);
+});
+
+/* Editor ------------------------------------------------------------ */
+
+let d = null, isNew = false, sure = false;
+const toSlide = f => Math.round(1000 * Math.log(f / FMIN) / Math.log(FMAX / FMIN));
+const fromSlide = s => Math.round(FMIN * (FMAX / FMIN) ** (s / 1000) / 10) * 10;
+
+function edit(w) {
+  stop(); say('');
+  isNew = !w; sure = false;
+  const free = TINTS.find(t => !list.some(x => x.tint === t)) || 'lime';
+  d = w ? {...w} : {id: `w${Date.now().toString(36)}`, name: '', icon: 'home', tint: free, freq: 4000, pulses: 2, len: .3, gap: .15};
+  $('edTitle').textContent = isNew ? 'New whistle' : 'Edit whistle';
+  $('name').value = d.name;
+  $('freq').value = d.freq;
+  $('del').hidden = isNew;
+  $('del').textContent = 'Delete whistle';
+  show();
+  $('editor').showModal();
+  $('editor').scrollTop = 0;
+}
+
+function show() {
+  $('editor').style.setProperty('--c', `var(--${d.tint})`);
+  $('freqSlide').value = toSlide(d.freq);
+  $('len').value = d.len; $('gap').value = d.gap;
+  $('pulses').textContent = d.pulses;
+  $('less').disabled = d.pulses <= 1; $('more').disabled = d.pulses >= 8;
+  $('lenOut').textContent = `${d.len.toFixed(2)} s`;
+  $('gapOut').textContent = `${d.gap.toFixed(2)} s`;
+  $('gapRow').hidden = d.pulses < 2;
+  $('edStrip').innerHTML = strip(d);
+  $('freqHint').textContent = d.freq >= 15000
+    ? 'Many adults can\'t hear this, so it may seem silent. Phone speakers also get weaker this high.'
+    : 'Matching a real whistle? The ACME 210.5 is about 5,900 Hz.';
+  $('icons').innerHTML = Object.keys(ICONS).map(k => `<button data-icon="${k}" aria-label="${ICONS[k][0]}" aria-pressed="${k === d.icon}">${icon(k)}</button>`).join('');
+  $('tints').innerHTML = TINTS.map(k => `<button data-tint="${k}" aria-label="${k}" aria-pressed="${k === d.tint}" style="background:var(--${k})"></button>`).join('');
+}
+
+const set = change => { Object.assign(d, change); show(); };
+$('name').oninput = e => { d.name = e.target.value; };
+$('freq').oninput = e => { const f = +e.target.value; if (f >= FMIN && f <= FMAX) set({freq: Math.round(f)}); };
+$('freq').onblur = e => { const f = Math.round(clamp(+e.target.value || d.freq, FMIN, FMAX)); e.target.value = f; set({freq: f}); };
+$('freqSlide').oninput = e => { const f = fromSlide(+e.target.value); $('freq').value = f; set({freq: f}); };
+$('less').onclick = () => set({pulses: clamp(d.pulses - 1, 1, 8)});
+$('more').onclick = () => set({pulses: clamp(d.pulses + 1, 1, 8)});
+$('len').oninput = e => set({len: +e.target.value});
+$('gap').oninput = e => set({gap: +e.target.value});
+$('icons').onclick = e => { const b = e.target.closest('button'); if (b) set({icon: b.dataset.icon}); };
+$('tints').onclick = e => { const b = e.target.closest('button'); if (b) set({tint: b.dataset.tint}); };
+$('try').onclick = () => sound(d, $('edStrip'));
+$('cancel').onclick = () => $('editor').close();
+$('save').onclick = () => {
+  d.name = d.name.trim() || 'Whistle';
+  list = isNew ? [...list, d] : list.map(w => w.id === d.id ? d : w);
+  $('editor').close();
+  draw(); store();
+};
+$('del').onclick = () => {
+  if (!sure) { sure = true; $('del').textContent = 'Tap again to delete'; return; }
+  list = list.filter(w => w.id !== d.id);
+  $('editor').close();
+  draw(); store();
+};
+$('editor').onclose = stop;
+
+/* Lock Screen ------------------------------------------------------- */
+
+let pick = null;
+const tell = t => { $('gdNote').textContent = t; $('gdNote').hidden = !t; if (t) $('gdNote').scrollIntoView({block: 'nearest'}); };
+function guide() {
+  pick = list.find(w => w.id === pick?.id) || list[0];
+  $('guide').style.setProperty('--c', `var(--${pick.tint})`);
+  $('names').innerHTML = list.map(w => `<button data-id="${esc(w.id)}" aria-pressed="${w === pick}">${esc(w.name)}</button>`).join('');
+}
+$('add').onclick = () => edit(null);
+$('lock').onclick = () => { stop(); tell(''); guide(); $('guide').showModal(); };
+$('gdClose').onclick = () => $('guide').close();
+$('names').onclick = e => { const b = e.target.closest('button'); if (b) { pick = list.find(w => w.id === b.dataset.id); tell(''); guide(); } };
+
+$('file').onclick = async () => {
+  if (self !== top) return tell('Saving works once the app runs on your own domain. This preview can only play sounds.');
+  const name = `${pick.name.replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'Whistle'}.wav`;
+  const file = new File([wav(pick)], name, {type: 'audio/wav'});
+  if (navigator.canShare?.({files: [file]})) {
+    try { await navigator.share({files: [file]}); return; }
+    catch (err) { if (err.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(file); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+};
+
+$('copy').onclick = async () => {
+  const bytes = new Uint8Array(wav(pick));
+  let s = '';
+  for (let i = 0; i < bytes.length; i += 32768) s += String.fromCharCode(...bytes.subarray(i, i + 32768));
+  try { await navigator.clipboard.writeText(btoa(s)); tell(`Copied ${pick.name}. Paste it into the Text action.`); }
+  catch { tell("Copying was blocked. Allow it when the browser asks, then try again."); }
+};
+
+draw();
+if (self === top && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
