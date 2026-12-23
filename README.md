@@ -2,7 +2,11 @@
 
 A static web app. No build step, no backend, no dependencies. It must be served over HTTPS, or it won't work offline.
 
-## Put it on the VPS
+## GitHub Pages
+
+Every push to `main` publishes the app through `.github/workflows/pages.yml`. Turn it on once under Settings, Pages, by setting Source to "GitHub Actions". The site is public, also when the repository is private. A private repository needs GitHub Pro for this.
+
+## Or put it on a VPS
 
 Replace `whistle.example.com` and `user@vps` with your own. First add a DNS A record (and AAAA, if you use IPv6) for the subdomain that points to the VPS.
 
@@ -46,7 +50,7 @@ server {
 
 ## Update
 
-Copy the changed files again. The app shows the new version the second time you open it. Your whistles are stored on the phone and are kept.
+Push to `main`, or copy the changed files to the VPS again. The app shows the new version the second time you open it. Your whistles are stored on the phone and are kept.
 
 ## Files
 
